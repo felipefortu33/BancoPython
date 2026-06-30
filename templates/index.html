@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <span>🍽️</span> Cardápio Digital
+        </a>
+        <a href="/adicionar" class="btn-nav">+ Adicionar Item</a>
+    </nav>
+
+    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+    <div class="container">
+
+        <!-- Mensagens de feedback (sucesso/erro) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Título -->
+        <div class="section-title">
+            <h2>Nosso Cardápio</h2>
+            <p>Escolha seu prato favorito</p>
+        </div>
+
+        <!-- Filtros de categoria -->
+        <div class="categorias">
+            <button class="cat-btn ativo" onclick="filtrar('todos', this)">Todos</button>
+            <button class="cat-btn" onclick="filtrar('Lanches', this)">🍔 Lanches</button>
+            <button class="cat-btn" onclick="filtrar('Pizzas', this)">🍕 Pizzas</button>
+            <button class="cat-btn" onclick="filtrar('Porções', this)">🍟 Porções</button>
+            <button class="cat-btn" onclick="filtrar('Bebidas', this)">🥤 Bebidas</button>
+            <button class="cat-btn" onclick="filtrar('Sobremesas', this)">🍮 Sobremesas</button>
+        </div>
+
+        <!-- Grid de cards -->
+        <div class="grid" id="grid-itens">
+
+            {% if itens %}
+                {% for item in itens %}
+                <div class="card" data-categoria="{{ item['categoria'] }}">
+                    <span class="categoria-tag">{{ item['categoria'] }}</span>
+                    <h3>{{ item['nome'] }}</h3>
+                    <p class="descricao">{{ item['descricao'] or 'Sem descrição.' }}</p>
+                    <p class="preco">R$ {{ "%.2f"|format(item['preco']) }}</p>
+                    <div class="acoes">
+                        <!-- Botão que envia POST para excluir o item -->
+                        <form method="POST" action="/excluir/{{ item['id'] }}"
+                              onsubmit="return confirm('Excluir este item?')">
+                            <button type="submit" class="btn-excluir">🗑️ Excluir</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="vazio">
+                    😕 Nenhum item no cardápio ainda.<br>
+                    <a href="/adicionar">Adicione o primeiro item!</a>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>Aula de Python + MySQL &mdash; Cardápio Digital</p>
+    </footer>
+
+    <!-- ===== SCRIPT DE FILTRO (JavaScript puro) ===== -->
+    <script>
+        function filtrar(categoria, botao) {
+            // Remove a classe 'ativo' de todos os botões
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('ativo'));
+            // Adiciona 'ativo' no botão clicado
+            botao.classList.add('ativo');
+
+            // Mostra ou esconde os cards com base na categoria
+            document.querySelectorAll('.card').forEach(card => {
+                if (categoria === 'todos' || card.dataset.categoria === categoria) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
